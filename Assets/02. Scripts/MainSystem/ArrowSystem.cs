@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 public class ArrowSystem : MonoBehaviour
 {
-    //스프라이트관련
+    //스프라이트 및 애니메이션 관련
     
     private Animator animator;
 
@@ -62,7 +62,6 @@ public class ArrowSystem : MonoBehaviour
 
     private void Start()
     {
-        //스프라이트
         animator = GetComponent<Animator>(); // 추가
         arrowTimer.gameObject.SetActive(false);
         arrowTimer.maxValue = limitTime;
@@ -125,7 +124,7 @@ public class ArrowSystem : MonoBehaviour
     public void StartArrowInput(int count)
     {
         ClearArrow();                        // 이전 화살표 제거
-        animator.Play("Idle");              // Idle 애니메이션 재생
+        animator.Play("Idle");              //  애니메이션 재생
         arrowTimer.gameObject.SetActive(true);
 
         currentTime = limitTime;
@@ -168,34 +167,9 @@ public class ArrowSystem : MonoBehaviour
     /// </summary>
     /// <returns>생성된 화살표와 같은 키를 입력받으면 true, 다른 키를 입력받으면 false</returns>
 
-    /*
-    private void CheckInput(ArrowKey key)
-    {
-        if (!isActive) return;
+ 
 
-        if (key == sequence[currentKey])
-        {
-            arrowParent.Find(currentKey.ToString()).gameObject.SetActive(false);
-            currentKey++;
-            if (currentKey >= sequence.Count)
-            {
-                SuccessInput();
-            }
-        }
-        else
-        {
-            currentKey = 0;
-            for (int i = 0; i < spawnArrow; i++)
-            {
-                Transform child = arrowParent.GetChild(i);
-                child.gameObject.SetActive(true);
-            }
-        }
-    }
-    
-     기존 CheckInput*/
-
-    //변경된 CheckInput
+   
 
     private void CheckInput(ArrowKey key)
     {
@@ -226,10 +200,10 @@ public class ArrowSystem : MonoBehaviour
         }
     }
 
-
+    //누를때 맞는 효과 적용
     private void ShowEffect(ArrowKey key)
     {
-
+        //기존 애니메이션 정지
         animator.enabled = false;
         Debug.Log($"ShowEffect called: {key}");
 
@@ -287,7 +261,7 @@ public class ArrowSystem : MonoBehaviour
         isActive = false;
         ClearArrow();
 
-        animator.enabled = true; // 다시 idle 애니메이션 재생
+        animator.enabled = true; // 다시 애니메이션 재생
 
 
         Debug.Log("성공");
@@ -310,7 +284,7 @@ public class ArrowSystem : MonoBehaviour
         arrowTimer.gameObject.SetActive(false);
 
         
-        animator.enabled = true ; // 다시 idle 애니메이션 재생
+        animator.enabled = true ; // 다시 애니메이션 재생
 
 
         Debug.Log("실패");
