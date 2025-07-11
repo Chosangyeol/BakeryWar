@@ -93,12 +93,15 @@ public class ArrowSystem : MonoBehaviour
     /// 화살표 생성 및 입력 시퀸스를 시작합니다
     /// </summary>
     /// <param name="count">생성할 화살표의 개수</param>
-    public void StartArrowInput(int count)
+
+
+    /*public void StartArrowInput(int count)
     {
+        ClearArrow();
 
         animator.enabled = false; // 혹은 아무것도 없는 상태로 이동 (필요 시 transition 없이 idle 중단)
 
-        ClearArrow();
+        
         
 
         arrowTimer.gameObject.SetActive(true);
@@ -117,6 +120,37 @@ public class ArrowSystem : MonoBehaviour
 
         
     }
+    */
+
+    public void StartArrowInput(int count)
+    {
+        ClearArrow();                        // 이전 화살표 제거
+        animator.Play("Idle");              // Idle 애니메이션 재생
+        arrowTimer.gameObject.SetActive(true);
+
+        currentTime = limitTime;
+
+        for (int i = 0; i < count; i++)
+        {
+            ArrowKey key = (ArrowKey)Random.Range(0, 4);   // 무작위 방향키 선택
+            sequence.Add(key);
+
+            GameObject arrow = Instantiate(arrowPrefab, arrowParent);
+            arrow.name = i.ToString();
+
+            // 화살표 프리팹 안의 Image 컴포넌트에 스프라이트 설정
+            Transform child = arrow.transform.Find("Arrow");
+            child.GetComponent<Image>().sprite = CreateArrow(key);
+        }
+
+        ArrangeChildrenCentered();   // 화면 중앙 정렬
+        currentKey = 0;
+        isActive = true;
+    }
+
+
+
+
 
     /// <summary>
     /// 생성된 화살표의 key에 맞게 Resources 폴더에서 화살표 sprite를 가져옴
@@ -195,6 +229,8 @@ public class ArrowSystem : MonoBehaviour
 
     private void ShowEffect(ArrowKey key)
     {
+
+        animator.enabled = false;
         Debug.Log($"ShowEffect called: {key}");
 
         switch (key)
