@@ -6,6 +6,19 @@ using UnityEngine.InputSystem;
 
 public class ArrowSystem : MonoBehaviour
 {
+    //스프라이트관련
+    
+    private Animator animator;
+
+
+
+    public Sprite Up;
+    public Sprite Down;
+    public Sprite Left;
+    public Sprite Right;
+
+    private SpriteRenderer sr;// <=여기까지
+
     public enum ArrowKey { Left, Right, Down, Up };
 
     public int spawnArrow;
@@ -24,10 +37,16 @@ public class ArrowSystem : MonoBehaviour
     private void Awake()
     {
         inputActions = new PlayerInput();
+
+        sr = GetComponent<SpriteRenderer>();  // 이거 꼭 추가해야 함
+        animator = GetComponent<Animator>();
     }
 
     private void OnEnable()
     {
+        //오류 체크용
+        if (inputActions == null)
+            inputActions = new PlayerInput();
         inputActions.GamePlay.Enable();
 
         inputActions.GamePlay.InputUp.performed += ctx => CheckInput(ArrowKey.Up);
@@ -43,12 +62,17 @@ public class ArrowSystem : MonoBehaviour
 
     private void Start()
     {
+        //스프라이트
+        animator = GetComponent<Animator>(); // 추가
         arrowTimer.gameObject.SetActive(false);
         arrowTimer.maxValue = limitTime;
+        
+        
     }
 
     private void Update()
     {
+        
         if (isActive)
         {
             currentTime -= Time.deltaTime;
@@ -71,7 +95,12 @@ public class ArrowSystem : MonoBehaviour
     /// <param name="count">생성할 화살표의 개수</param>
     public void StartArrowInput(int count)
     {
+
+        animator.enabled = false; // 혹은 아무것도 없는 상태로 이동 (필요 시 transition 없이 idle 중단)
+
         ClearArrow();
+        
+
         arrowTimer.gameObject.SetActive(true);
         currentTime = limitTime;
         for (int i = 0; i < count; i++)
@@ -98,12 +127,14 @@ public class ArrowSystem : MonoBehaviour
     {
         string path = $"Arrows/{key}Arrow";
         return Resources.Load<Sprite>(path);
-    }    
+    }
 
     /// <summary>
     /// 입력받은 키가 생성된 화살표와 같은 키인지 확인한다,
     /// </summary>
     /// <returns>생성된 화살표와 같은 키를 입력받으면 true, 다른 키를 입력받으면 false</returns>
+
+    /*
     private void CheckInput(ArrowKey key)
     {
         if (!isActive) return;
@@ -127,6 +158,73 @@ public class ArrowSystem : MonoBehaviour
             }
         }
     }
+    
+     기존 CheckInput*/
+
+    //변경된 CheckInput
+
+    private void CheckInput(ArrowKey key)
+    {
+        if (!isActive) return;
+
+        if (key == sequence[currentKey])
+        {
+            ShowEffect(key);  // 효과 출력
+
+            Transform arrow = arrowParent.Find(currentKey.ToString());
+            if (arrow != null)
+                arrow.gameObject.SetActive(false);
+
+            currentKey++;
+            if (currentKey >= sequence.Count)
+            {
+                SuccessInput();
+            }
+        }
+        else
+        {
+            currentKey = 0;
+            for (int i = 0; i < spawnArrow; i++)
+            {
+                Transform child = arrowParent.GetChild(i);
+                child.gameObject.SetActive(true);
+            }
+        }
+    }
+
+
+    private void ShowEffect(ArrowKey key)
+    {
+        Debug.Log($"ShowEffect called: {key}");
+
+        switch (key)
+        {
+            case ArrowKey.Up:
+                Debug.Log("Up 스프라이트 설정");
+                sr.sprite = Up;
+                break;
+            case ArrowKey.Down:
+                Debug.Log("Down 스프라이트 설정");
+                sr.sprite = Down;
+                break;
+            case ArrowKey.Left:
+                Debug.Log("Left 스프라이트 설정");
+                sr.sprite = Left;
+                break;
+            case ArrowKey.Right:
+                Debug.Log("Right 스프라이트 설정");
+                sr.sprite = Right;
+                break;
+        }
+
+        
+    }
+
+
+    private void ResetSprite()
+    {
+        sr.sprite = null; // 또는 Idle 스프라이트로 바꾸고 싶다면 sr.sprite = idleSprite;
+    }
 
 
     /// <summary>
@@ -148,12 +246,20 @@ public class ArrowSystem : MonoBehaviour
     /// 현재 진행 중인 화살표 생성 및 입력 시퀸스의 모든 화살표를 순서대로 입력하여, 성공 처리
     /// </summary>
     private void SuccessInput()
+    
     {
         isActive = false;
         ClearArrow();
+
+        animator.enabled = true; // 다시 idle 애니메이션 재생
+
+
         Debug.Log("성공");
         StartCoroutine(DelayedStartArrowInput());
     }
+
+
+
 
     private IEnumerator DelayedStartArrowInput()
     {
@@ -166,9 +272,15 @@ public class ArrowSystem : MonoBehaviour
         isActive = false;
         ClearArrow();
         arrowTimer.gameObject.SetActive(false);
+
+        
+        animator.enabled = true ; // 다시 idle 애니메이션 재생
+
+
         Debug.Log("실패");
         StartCoroutine(DelayedFailInput());
     }
+
 
     private IEnumerator DelayedFailInput()
     {
