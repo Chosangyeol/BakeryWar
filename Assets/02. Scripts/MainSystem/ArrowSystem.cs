@@ -16,15 +16,11 @@ public class ArrowSystem : MonoBehaviour
 
     public EnemyAttackController enemyAttackController;
     public GameObject throwBackGround;
-    public Image enemySprite;
-    public Animator explosiveAnim;
-    public Animator enemyDieEffect;
 
     public GameObject customer;
     public GameObject waitingcustomer;
     public GameObject waitingCustomer2;
     public GameObject createBread;
-    public GameObject arrowBackground;
 
     public bool isReverse;
 
@@ -44,7 +40,6 @@ public class ArrowSystem : MonoBehaviour
 
     private Animator animator;
     public Animator Anim => animator;
-
     private SpriteRenderer sr;
 
     private void Awake()
@@ -114,7 +109,6 @@ public class ArrowSystem : MonoBehaviour
 
         animator.enabled = true; // 대기 애니메이션 활성화
 
-        arrowBackground.SetActive(true);
         if (nowStage < 3)
         {
             isReverse = false;
@@ -265,30 +259,77 @@ public class ArrowSystem : MonoBehaviour
         ArrowKey correctInput = isReverse ? GetOpposite(expected) : expected;
 
         // 폭탄일 경우 폭탄 애니메이션 재생
+        /* if (key == correctInput)
+         {
+             // 성공 처리
+             animator.enabled = false; // 애니메이션 비활성화
+             if (GetMixHandSprite(key.ToString()) != null)
+             {
+                 sr.sprite = GetMixHandSprite(key.ToString());
+             }
+             arrowParent.Find(currentKey.ToString()).gameObject.SetActive(false);
+             currentKey++;
+             SoundManager.Instance.PlaySound(0); // 사운드 재생
+             if (currentKey >= sequence.Count)
+                 SuccessInput();
+         }
+         else
+         {
+             // 실패 처리
+             animator.enabled = true; // 애니메이션 활성화
+             SoundManager.Instance.PlaySound(1); // 사운드 재생
+             Debug.Log("틀림");
+             currentKey = 0;
+             for (int i = 0; i < sequence.Count; i++)
+                 arrowParent.GetChild(i).gameObject.SetActive(true);
+         }
+        */
+
         if (key == correctInput)
         {
-            // 성공 처리
             animator.enabled = false; // 애니메이션 비활성화
+
+            Transform arrowTransform = arrowParent.Find(currentKey.ToString());
+
+            if (arrowTransform != null)
+            {
+                StartCoroutine(FadeOutAndShrink(arrowTransform.gameObject));
+            }
+
             if (GetMixHandSprite(key.ToString()) != null)
             {
                 sr.sprite = GetMixHandSprite(key.ToString());
             }
-            arrowParent.Find(currentKey.ToString()).gameObject.SetActive(false);
+
             currentKey++;
             SoundManager.Instance.PlaySound(0); // 사운드 재생
+
             if (currentKey >= sequence.Count)
                 SuccessInput();
         }
-        else
+
+    }
+
+    //fadout 코루틴
+    private IEnumerator FadeOutAndShrink(GameObject target)
+    {
+        float duration = 0.4f;
+        float time = 0f;
+
+        Image img = target.transform.Find("Arrow").GetComponent<Image>();
+        Vector3 startScale = target.transform.localScale;
+        Color startColor = img.color;
+
+        while (time < duration)
         {
-            // 실패 처리
-            animator.enabled = true; // 애니메이션 활성화
-            SoundManager.Instance.PlaySound(1); // 사운드 재생
-            Debug.Log("틀림");
-            currentKey = 0;
-            for (int i = 0; i < sequence.Count; i++)
-                arrowParent.GetChild(i).gameObject.SetActive(true);
+            float t = time / duration;
+            target.transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t);
+            img.color = Color.Lerp(startColor, new Color(startColor.r, startColor.g, startColor.b, 0f), t);
+            time += Time.deltaTime;
+            yield return null;
         }
+
+        target.SetActive(false);
     }
 
 
@@ -318,7 +359,6 @@ public class ArrowSystem : MonoBehaviour
 
         ClearArrow();
         Debug.Log("성공");
-        arrowBackground.SetActive(false);
         GameManager.Instance.TakeDamage(-increHp);
         if (isBombReady)
         {
@@ -343,55 +383,10 @@ public class ArrowSystem : MonoBehaviour
     {
         arrowTimer.gameObject.SetActive(false);
         yield return new WaitForSeconds(1f);
-        explosiveAnim.Play("enemyhit Animation");
-        Stage.Instance.TakeDamage(60);
-        explosiveAnim.gameObject.GetComponent<Image>().enabled = true;
-        enemySprite.sprite = GetEnemySprite();
-        explosiveAnim.enabled = true;
-        if (Stage.Instance.GetStageData().enemyHp > 0)
-        {
-            yield return new WaitForSeconds(1f);
-            explosiveAnim.gameObject.GetComponent<Image>().enabled = false;
-            explosiveAnim.enabled = false;
-            arrowTimer.gameObject.SetActive(true);
-            throwBackGround.SetActive(false);
-        }
-        else
-        {
-            yield return new WaitForSeconds(1f);
-            explosiveAnim.gameObject.GetComponent<Image>().enabled = false;
-            explosiveAnim.enabled = false;
-            enemyDieEffect.gameObject.GetComponent<Image>().enabled = true;
-            enemyDieEffect.enabled = true;
-            enemyAttackController.StopAllCoroutines();
-            Stage.Instance.StopAllCoroutines();
-            StopCoroutine(DelayedStartArrowInput());
-            StopInput();
-            arrowBackground.SetActive(false);
-            yield return new WaitForSeconds(1f);
-            enemyDieEffect.gameObject.SetActive(false);
-            Debug.Log("적 사망2");
-                     
-        }
-    }
-    private Sprite GetEnemySprite()
-    {
-        int index = 0;
-        if (Stage.Instance.GetStageData().enemyHp <= 0)
-        {
-            index = 3;
-        }
-        else if (Stage.Instance.GetStageData().enemyHp <= Mathf.FloorToInt(Stage.Instance.GetStageData().enemyStartHp * 0.5f))
-        {
-            index = 2;
-        }
-        else
-        {
-            index = 1;
-        }
-        string path = $"EnemySprite/Enemy{GameManager.Instance.nowStage}_{index}";
-        Debug.Log(Resources.Load<Sprite>(path).name);
-        return Resources.Load<Sprite>(path);
+
+        yield return new WaitForSeconds(1f);
+        arrowTimer.gameObject.SetActive(true);
+        throwBackGround.SetActive(false);
     }
 
     private IEnumerator DelayedStartArrowInput()
@@ -412,7 +407,6 @@ public class ArrowSystem : MonoBehaviour
         GameManager.Instance.ResetCombo();
         isActive = false;
         ClearArrow();
-        arrowBackground.SetActive(false);
         arrowTimer.gameObject.SetActive(false);
         Debug.Log("실패");
         SoundManager.Instance.PlaySound(3); // 사운드 재생
