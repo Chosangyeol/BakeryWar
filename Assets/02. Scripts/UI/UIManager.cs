@@ -19,14 +19,11 @@ public class UIManager : MonoBehaviour
     private void OnEnable()
     {
         GameManager.OnHpChanged += UpdatePlayerHp;
-        Stage.OnEnemyHpChanged += UpdateEnemyHp;
     }
 
     private void OnDisable()
     {
         GameManager.OnHpChanged -= UpdatePlayerHp;
-        Stage.OnEnemyHpChanged -= UpdateEnemyHp;
-
     }
 
     private void Start()
@@ -41,6 +38,7 @@ public class UIManager : MonoBehaviour
         {
             int minutes = (int)(GameManager.Instance.leftStageTime / 60);
             int seconds = (int)(GameManager.Instance.leftStageTime % 60);
+            enemyHpText.text = Stage.Instance.GetStageData().enemyHp.ToString();
             stageTimer.text = string.Format("{0:D2}:{1:D2}", minutes, seconds);
         }
 
@@ -53,8 +51,6 @@ public class UIManager : MonoBehaviour
         {
             playerComboText.gameObject.SetActive(false);
         }
-        enemyHpText.text = Stage.Instance.GetStageData().enemyHp.ToString();
-
     }
 
     void UpdatePlayerHp(int value)
@@ -82,17 +78,18 @@ public class UIManager : MonoBehaviour
 
         HealthTextActive(true);
     }
-    public IEnumerator UpdateEnemyHealth(int value, bool isDamage)
+    public IEnumerator UpdateEnemyHealth(int value)
     {
-        playerHealthText.gameObject.SetActive(true);
-        if (isDamage)
+        value = -value;
+        enemyHealthText.gameObject.SetActive(true);
+        if (value < 0)
         {
-            enemyHealthText.text = "- " + value.ToString();
+            enemyHealthText.text = value.ToString();
             enemyHealthText.color = Color.red; // 적이 데미지를 입으면 빨간색으로 표시
         }
         else
         {
-            enemyHealthText.text = value.ToString();
+            enemyHealthText.text = "+" + value.ToString();
             enemyHealthText.color = Color.green; // 적이 회복하면 초록색으로 표시
         }
 

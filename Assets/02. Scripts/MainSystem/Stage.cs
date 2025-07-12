@@ -7,7 +7,7 @@ public class Stage : MonoBehaviour
 {
     public static Stage Instance { get; private set; }
 
-    public StageDatabase stageBase;
+    public StageDatabase[] stageBase;
     private StageData stageData;
 
     bool stageStart = false;
@@ -27,7 +27,7 @@ public class Stage : MonoBehaviour
         }
     }
     
-    private void InitStageData(StageDatabase data)
+    public void InitStageData(StageDatabase data)
     {
         stageData = new StageData(data);
     }
@@ -39,9 +39,7 @@ public class Stage : MonoBehaviour
 
     private void Start()
     {
-        InitStageData(stageBase);
         OnEnemyHpChanged?.Invoke(GetStageData().enemyHp);
-
     }
 
     private void Update()
@@ -56,7 +54,8 @@ public class Stage : MonoBehaviour
     public void TakeDamage(int amount)
     {
         stageData.enemyHp -= amount;
-        Debug.Log(stageData.enemyHp);
+        StartCoroutine(GameManager.Instance.gameObject.GetComponent<UIManager>().UpdateEnemyHealth(amount));
+        //Debug.Log(stageData.enemyHp);
         if (stageData.enemyHp <= 0 )
         {
             GameManager.Instance.EnmeyOver();
