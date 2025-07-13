@@ -38,3 +38,5 @@ public class TutorialPop : MonoBehaviour
         Time.timeScale = 1f; // 게임 다시 진행
     }
 }
+
+
