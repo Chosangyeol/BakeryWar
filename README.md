@@ -56,7 +56,7 @@ flowchart LR
 
 ## 👤 조상열 담당 부분
 
-> 포트폴리오: [chosangyeol.github.io](https://chosangyeol.github.io/indgamegem.html)
+> 포트폴리오: [chosangyeol.github.io](https://chosangyeol.github.io/bakerywar.html)
 
 핵심 게임 로직과 팀원 브랜치 통합을 맡아, 직접 작성한 게임 코드의 약 62%(약 1,390줄)를 작성했고 커밋 122개 중 82개를 올렸습니다.
 
